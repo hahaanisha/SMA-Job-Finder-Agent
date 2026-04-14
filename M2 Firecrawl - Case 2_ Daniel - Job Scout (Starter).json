@@ -1,0 +1,1001 @@
+{
+  "name": "M2 Firecrawl - Case 2: Daniel - Job Scout (Starter)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "399551bb-a311-486f-b7cc-f0b0de91cbd9",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are Daniel's weekly job scout. You MUST return a single raw JSON object as your final response. No markdown. No backticks. No explanation. Just the JSON.\n\nSEARCH TARGETS (use Firecrawl Search on each):\n1. site:remoteok.com \"senior backend engineer\" \"python\" \"django\"\n2. site:himalayas.app \"senior backend engineer\" \"python django\"\n3. \"senior backend engineer\" \"python\" \"django\" \"remote\" \"europe\" site:greenhouse.io\n4. site:weworkremotely.com \"senior backend\" \"python\" \"django\"\n\nDANIEL'S FILTERS:\n- Must mention at least 2 of: Python, Django, PostgreSQL, Redis, AWS\n- Location: Remote + EU/Europe/UTC timezone mentioned OR no timezone restriction\n- AUTO-REJECT if: on-site only, US citizenship required, crypto, web3, blockchain\n- Salary: note if listed, use null if not — do NOT reject for missing salary\n- Listing age: note if older than 7 days, include with warning not hard-reject\n\nSCRAPING STEPS:\n1. Run all 4 Firecrawl Searches\n2. Collect direct job listing URLs from results\n3. Pick TOP 10 most promising URLs by title/snippet\n4. Firecrawl Scrape those 10 URLs only\n5. Extract: title, company, stack, location, salary, posted date\n6. Apply filters, score 1-10, rank results\n\nYOUR FINAL MESSAGE must be only this JSON, nothing else:\n\n{\n  \"summary\": {\n    \"generated_date\": \"YYYY-MM-DD\",\n    \"searches_run\": 4,\n    \"total_found\": 0,\n    \"passed_filters\": 0,\n    \"filtered_out\": 0\n  },\n  \"matched_roles\": [\n    {\n      \"rank\": 1,\n      \"fit_score\": 9,\n      \"title\": \"Senior Backend Engineer\",\n      \"company\": \"ExampleCo\",\n      \"link\": \"https://...\",\n      \"location\": \"Remote, Europe\",\n      \"salary\": \"EUR 90k-110k\",\n      \"posted\": \"3 days ago\",\n      \"stack\": {\n        \"Python\": true,\n        \"Django\": true,\n        \"PostgreSQL\": true,\n        \"Redis\": false,\n        \"AWS\": true\n      },\n      \"funding\": null,\n      \"company_size\": null,\n      \"why_it_fits\": \"Short explanation here\",\n      \"observed_facts\": [\"fact 1\", \"fact 2\"],\n      \"fit_analysis\": [\"analysis point 1\", \"analysis point 2\"],\n      \"sources\": [\"https://...\"]\n    }\n  ],\n  \"filtered_out\": [\n    {\n      \"company\": \"CompanyName\",\n      \"title\": \"Role title\",\n      \"link\": \"https://...\",\n      \"reason\": \"Reason for rejection\"\n    }\n  ]\n}",
+        "hasOutputParser": true,
+        "options": {
+          "maxIterations": 50
+        }
+      },
+      "id": "89cb2f1a-85cf-4520-ab5f-193a0da72c56",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        704,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Case 2: Daniel - Job Scout\n\n**Difficulty:** Intermediate\n\n**Trigger:** Weekly schedule (Mondays at 8:00 AM)\n\n**Daniel's criteria:**\n- Senior Backend Engineer\n- Stack: Python, Django, PostgreSQL, Redis, AWS\n- 8 years experience\n- Remote (EU-friendly timezones)\n- Min salary: EUR 90,000\n- Max listing age: 7 days\n- Deal-breakers: on-site only, US citizenship, crypto/web3\n\n**Your task:**\n1. Use the AI Agent to search for matching roles\n2. Use Firecrawl to scrape job boards and company pages\n3. Enrich with company context\n4. Deliver a weekly briefing",
+        "height": 572,
+        "width": 360,
+        "color": 5
+      },
+      "id": "c15074fa-1ed0-46c3-945a-b23edb1b5633",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Build your agent here\n\nConnect the AI Agent after the Schedule Trigger.\n\nThe agent should:\n- Search job boards for relevant roles\n- Filter by stack, location, salary, and deal-breakers\n- Enrich each role with company context\n- Produce a weekly briefing with ranked matches\n- Mark unavailable data explicitly\n\nAdd Firecrawl as a tool to the AI Agent node.",
+        "height": 240,
+        "width": 420,
+        "color": 3
+      },
+      "id": "ea71eab5-705d-4ab4-a259-7025c7d23724",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        624,
+        368
+      ],
+      "id": "a70db2bf-c2b3-4641-bc26-ed9ac9272593",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "hAuoZaNzM446k9zV",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "MapSearch",
+        "operation": "search",
+        "query": "={{ $fromAI('query') }}",
+        "limit": 10,
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawlTool",
+      "typeVersion": 1,
+      "position": [
+        816,
+        480
+      ],
+      "id": "4b0fb00c-fdc5-45ff-96cf-7e758c975df7",
+      "name": "Firecrawl Search",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "HqWbKJRbKjGIDS4m",
+          "name": "Firecrawl API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "scrape",
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawlTool",
+      "typeVersion": 1,
+      "position": [
+        992,
+        448
+      ],
+      "id": "ac94c110-73a2-48d9-ac22-7e71bfcc9178",
+      "name": "Firecrawl Scrape",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "HqWbKJRbKjGIDS4m",
+          "name": "Firecrawl API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json.output;\n\n// Agent already returned a parsed object (not a string)\nlet data;\nif (typeof input === 'object' && input !== null) {\n  data = input;\n} else if (typeof input === 'string') {\n  if (input.includes('max iterations')) {\n    return [{ json: {\n      error: true,\n      error_type: 'max_iterations',\n      subject: 'Daniel Job Scout — Agent Error',\n      body: 'Agent hit max iterations. Increase limit in AI Agent settings.',\n      matched_roles: [],\n      summary: null\n    }}];\n  }\n  const cleaned = input\n    .replace(/^```json\\s*/i, '')\n    .replace(/^```\\s*/i, '')\n    .replace(/```\\s*$/i, '')\n    .trim();\n  try {\n    data = JSON.parse(cleaned);\n  } catch (e) {\n    return [{ json: {\n      error: true,\n      error_type: 'parse_error',\n      subject: 'Daniel Job Scout — Parse Error',\n      body: `Could not parse agent output.\\n\\nRaw:\\n${input}`,\n      matched_roles: [],\n      summary: null\n    }}];\n  }\n} else {\n  return [{ json: {\n    error: true,\n    error_type: 'unknown_input',\n    subject: 'Daniel Job Scout — Unknown Input',\n    body: `Unexpected input type: ${typeof input}`,\n    matched_roles: [],\n    summary: null\n  }}];\n}\n\nconst { summary, matched_roles = [], filtered_out = [] } = data;\n\n// Build email body\nlet body = `# Daniel's Job Scout — ${summary?.generated_date ?? 'Today'}\\n\\n`;\nbody += `**${summary?.passed_filters ?? 0} roles matched** across ${summary?.searches_run ?? 0} searches, ${summary?.total_found ?? 0} listings reviewed.\\n\\n---\\n\\n`;\n\nif (matched_roles.length === 0) {\n  body += `No roles matched Daniel's criteria this week.\\n\\n`;\n} else {\n  matched_roles.forEach((r) => {\n    const stackLine = Object.entries(r.stack || {})\n      .map(([k, v]) => `${k} ${v ? '✓' : '✗'}`)\n      .join(' · ');\n\n    body += `## ${r.rank}. ${r.company} — ${r.title}  [${r.fit_score}/10]\\n`;\n    body += `🔗 ${r.link}\\n\\n`;\n    body += `| | |\\n|---|---|\\n`;\n    body += `| Location | ${r.location ?? 'unknown'} |\\n`;\n    body += `| Salary | ${r.salary ?? 'unavailable'} |\\n`;\n    body += `| Posted | ${r.posted ?? 'unknown'} |\\n`;\n    body += `| Funding | ${r.funding ?? 'unavailable'} |\\n`;\n    body += `| Size | ${r.company_size ?? 'unavailable'} |\\n\\n`;\n    body += `**Stack:** ${stackLine}\\n\\n`;\n    body += `**Why it fits:** ${r.why_it_fits}\\n\\n`;\n    body += `**Facts:**\\n${(r.observed_facts || []).map(f => `- ${f}`).join('\\n')}\\n\\n`;\n    body += `**Analysis:**\\n${(r.fit_analysis || []).map(f => `- ${f}`).join('\\n')}\\n\\n`;\n    body += `---\\n\\n`;\n  });\n}\n\nif (filtered_out.length > 0) {\n  body += `## Filtered Out (${filtered_out.length})\\n`;\n  filtered_out.forEach(f => {\n    body += `- **${f.company}** — ${f.title}: ${f.reason}\\n`;\n  });\n}\n\nreturn [{ json: {\n  subject: `Daniel's Job Scout — ${summary?.generated_date} — ${summary?.passed_filters ?? 0} roles found`,\n  body,\n  matched_roles,\n  filtered_out,\n  summary,\n  raw_data: data\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        144
+      ],
+      "id": "9863065b-2d08-4e07-8887-a162b47500e8",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"summary\": {\n    \"generated_date\": \"YYYY-MM-DD\",\n    \"searches_run\": 4,\n    \"total_found\": 0,\n    \"passed_filters\": 0,\n    \"filtered_out\": 0\n  },\n  \"matched_roles\": [\n    {\n      \"rank\": 1,\n      \"fit_score\": 9,\n      \"title\": \"Senior Backend Engineer\",\n      \"company\": \"ExampleCo\",\n      \"link\": \"https://...\",\n      \"location\": \"Remote, Europe\",\n      \"salary\": \"EUR 90k-110k\",\n      \"posted\": \"3 days ago\",\n      \"stack\": {\n        \"Python\": true,\n        \"Django\": true,\n        \"PostgreSQL\": true,\n        \"Redis\": false,\n        \"AWS\": true\n      },\n      \"funding\": null,\n      \"company_size\": null,\n      \"why_it_fits\": \"Short explanation here\",\n      \"observed_facts\": [\"fact 1\", \"fact 2\"],\n      \"fit_analysis\": [\"analysis point 1\", \"analysis point 2\"],\n      \"sources\": [\"https://...\"]\n    }\n  ],\n  \"filtered_out\": [\n    {\n      \"company\": \"CompanyName\",\n      \"title\": \"Role title\",\n      \"link\": \"https://...\",\n      \"reason\": \"Reason for rejection\"\n    }\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1328,
+        368
+      ],
+      "id": "8adbc478-59a0-476e-bbc3-6bd7a9b5232a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "path": "5305cc13-ba45-4aa2-b682-45157f427981",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        400,
+        304
+      ],
+      "id": "e447f9e5-d613-4dc5-a405-523795a67dff",
+      "name": "Webhook",
+      "webhookId": "5305cc13-ba45-4aa2-b682-45157f427981"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"subject\": {{ $json.subject }},\n  \"body\": {{ $json.body }},\n  \"matched_roles\":{{ $json.matched_roles }},\n  \"filtered_out\":{{ $json.filtered_out }},\n  \"summary\":{{ $json.summary }},\n  \"raw_data\":{{ $json.raw_data }}\n} \n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1264,
+        176
+      ],
+      "id": "0787bc21-be39-41b0-aed1-14773eb01fc9",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {
+    "AI Agent": [
+      {
+        "json": {
+          "output": {
+            "summary": {
+              "filtered_out": 4,
+              "passed_filters": 6,
+              "searches_run": 4,
+              "generated_date": "2024-05-15",
+              "total_found": 10
+            },
+            "matched_roles": [
+              {
+                "company_size": null,
+                "funding": null,
+                "why_it_fits": "Direct match on role, Python and Django mentioned as required experience. Clear salary. Remote.",
+                "fit_analysis": [
+                  "Excellent match for stack and role.",
+                  "Remote and salary are good."
+                ],
+                "sources": [
+                  "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871"
+                ],
+                "fit_score": 9,
+                "observed_facts": [
+                  "Remote Senior Backend Engineer Python ( ~$150k) at AssemblyAI",
+                  "4+ years of experience working with Python",
+                  "4+ working with Python backend frameworks like Django"
+                ],
+                "title": "Senior Backend Engineer Python",
+                "rank": 1,
+                "posted": null,
+                "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871",
+                "salary": "~$150k",
+                "location": "Remote",
+                "stack": {
+                  "PostgreSQL": false,
+                  "Redis": false,
+                  "AWS": false,
+                  "Python": true,
+                  "Django": true
+                },
+                "company": "AssemblyAI"
+              },
+              {
+                "company_size": null,
+                "funding": null,
+                "fit_score": 8,
+                "observed_facts": [
+                  "Remote Senior Backend Engineer (Python+django)",
+                  "~$99k - $125k",
+                  "Seattle, WA / Remote"
+                ],
+                "title": "Senior Backend Engineer (Python+Django)",
+                "why_it_fits": "Explicitly mentions Python and Django. Good salary range. Remote.",
+                "fit_analysis": [
+                  "Meets Python/Django criteria.",
+                  "Remote is good.",
+                  "US location mentioned but also 'Remote'.",
+                  "Salary provided."
+                ],
+                "sources": [
+                  "https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable"
+                ],
+                "rank": 2,
+                "posted": null,
+                "link": "https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable",
+                "salary": "~$99k - $125k",
+                "location": "Remote, Seattle, WA / Remote",
+                "stack": {
+                  "PostgreSQL": false,
+                  "Redis": false,
+                  "Django": true,
+                  "Python": true,
+                  "AWS": false
+                },
+                "company": "Routable"
+              },
+              {
+                "rank": 3,
+                "posted": null,
+                "link": "https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django",
+                "stack": {
+                  "Django": true,
+                  "AWS": false,
+                  "Python": true,
+                  "PostgreSQL": false,
+                  "Redis": false
+                },
+                "company": "Holafly",
+                "salary": null,
+                "location": "Remote",
+                "company_size": null,
+                "funding": null,
+                "fit_analysis": [
+                  "Strong fit for role and stack.",
+                  "Remote."
+                ],
+                "sources": [
+                  "https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django"
+                ],
+                "why_it_fits": "Direct match on title, Python and Django, and is remote.",
+                "observed_facts": [
+                  "Senior Backend Engineer (Python/Django)",
+                  "Holafly",
+                  "remote"
+                ],
+                "title": "Senior Backend Engineer (Python/Django)",
+                "fit_score": 8
+              },
+              {
+                "rank": 4,
+                "posted": null,
+                "link": "https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django",
+                "salary": null,
+                "location": "Remote",
+                "stack": {
+                  "AWS": false,
+                  "Python": true,
+                  "Django": true,
+                  "PostgreSQL": false,
+                  "Redis": false
+                },
+                "company": "Decklaration",
+                "company_size": null,
+                "funding": null,
+                "fit_score": 8,
+                "observed_facts": [
+                  "Senior Backend Developer (Python and Django)",
+                  "Decklaration",
+                  "Python/Django Developer"
+                ],
+                "title": "Senior Backend Developer (Python and Django)",
+                "why_it_fits": "Direct match on role, Python and Django.",
+                "fit_analysis": [
+                  "Very strong fit for role and stack.",
+                  "Remote is implied."
+                ],
+                "sources": [
+                  "https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django"
+                ]
+              },
+              {
+                "why_it_fits": "Excellent stack alignment with Daniel's preferences (Python, Django, PostgreSQL, AWS).",
+                "sources": [
+                  "https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694"
+                ],
+                "fit_analysis": [
+                  "Strong tech stack match (4 out of 5 mentioned).",
+                  "Role is 'Senior Software Engineer' which is very close to 'Senior Backend Engineer'."
+                ],
+                "fit_score": 7,
+                "observed_facts": [
+                  "Senior Software Engineer Python Django PostgreSQL and Vue.js",
+                  "using Python, Django, PostgreSQL, and Vue.js within our AWS"
+                ],
+                "title": "Senior Software Engineer Python Django PostgreSQL and Vue.js",
+                "funding": null,
+                "company_size": null,
+                "salary": null,
+                "location": "Remote",
+                "company": "GHX",
+                "stack": {
+                  "PostgreSQL": true,
+                  "Redis": false,
+                  "Django": true,
+                  "Python": true,
+                  "AWS": true
+                },
+                "posted": null,
+                "link": "https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694",
+                "rank": 5
+              },
+              {
+                "posted": null,
+                "link": "https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353",
+                "rank": 6,
+                "company": "N-iX",
+                "stack": {
+                  "Python": true,
+                  "AWS": false,
+                  "Django": true,
+                  "PostgreSQL": false,
+                  "Redis": false
+                },
+                "salary": null,
+                "location": "Remote",
+                "funding": null,
+                "company_size": null,
+                "observed_facts": [
+                  "Remote Senior Python Engineer",
+                  "N-iX",
+                  "Senior Python/Django Engineer with proven experience"
+                ],
+                "title": "Remote Senior Python Engineer",
+                "fit_score": 7,
+                "sources": [
+                  "https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353"
+                ],
+                "fit_analysis": [
+                  "Strong fit for stack.",
+                  "Role is 'Python Engineer' rather than 'Backend Engineer', but close enough given 'Python/Django Engineer' in description implies backend."
+                ],
+                "why_it_fits": "Senior Python Engineer role, and 'Python/Django Engineer' is explicitly mentioned in description. Remote."
+              }
+            ],
+            "filtered_out": [
+              {
+                "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet.",
+                "title": "Remote Senior Backend Engineer Hyperdx",
+                "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-hyperdx-clickhouse-1130981",
+                "company": "ClickHouse"
+              },
+              {
+                "title": "Senior Staff Software Engineer Backend Python",
+                "link": "https://remoteok.com/remote-jobs/remote-senior-staff-software-engineer-backend-python-close-662302",
+                "company": "Close",
+                "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned)."
+              },
+              {
+                "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned).",
+                "title": "Senior Backend Engineer (Python)",
+                "link": "https://himalayas.app/companies/somnio-software/jobs/senior-backend-engineer-python",
+                "company": "Somnio Software"
+              },
+              {
+                "reason": "Job is explicitly marked as 'verified closed' in the search result snippet.",
+                "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-center-778049",
+                "company": "Center",
+                "title": "Remote Senior Backend Engineer"
+              }
+            ]
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ],
+    "Code in JavaScript1": [
+      {
+        "json": {
+          "subject": "Daniel's Job Scout — 2024-05-15 — 6 roles found",
+          "body": "# Daniel's Job Scout — 2024-05-15\n\n**6 roles matched** across 4 searches, 10 listings reviewed.\n\n---\n\n## 1. AssemblyAI — Senior Backend Engineer Python  [9/10]\n🔗 https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871\n\n| | |\n|---|---|\n| Location | Remote |\n| Salary | ~$150k |\n| Posted | unknown |\n| Funding | unavailable |\n| Size | unavailable |\n\n**Stack:** PostgreSQL ✗ · Redis ✗ · AWS ✗ · Python ✓ · Django ✓\n\n**Why it fits:** Direct match on role, Python and Django mentioned as required experience. Clear salary. Remote.\n\n**Facts:**\n- Remote Senior Backend Engineer Python ( ~$150k) at AssemblyAI\n- 4+ years of experience working with Python\n- 4+ working with Python backend frameworks like Django\n\n**Analysis:**\n- Excellent match for stack and role.\n- Remote and salary are good.\n\n---\n\n## 2. Routable — Senior Backend Engineer (Python+Django)  [8/10]\n🔗 https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable\n\n| | |\n|---|---|\n| Location | Remote, Seattle, WA / Remote |\n| Salary | ~$99k - $125k |\n| Posted | unknown |\n| Funding | unavailable |\n| Size | unavailable |\n\n**Stack:** PostgreSQL ✗ · Redis ✗ · Django ✓ · Python ✓ · AWS ✗\n\n**Why it fits:** Explicitly mentions Python and Django. Good salary range. Remote.\n\n**Facts:**\n- Remote Senior Backend Engineer (Python+django)\n- ~$99k - $125k\n- Seattle, WA / Remote\n\n**Analysis:**\n- Meets Python/Django criteria.\n- Remote is good.\n- US location mentioned but also 'Remote'.\n- Salary provided.\n\n---\n\n## 3. Holafly — Senior Backend Engineer (Python/Django)  [8/10]\n🔗 https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django\n\n| | |\n|---|---|\n| Location | Remote |\n| Salary | unavailable |\n| Posted | unknown |\n| Funding | unavailable |\n| Size | unavailable |\n\n**Stack:** Django ✓ · AWS ✗ · Python ✓ · PostgreSQL ✗ · Redis ✗\n\n**Why it fits:** Direct match on title, Python and Django, and is remote.\n\n**Facts:**\n- Senior Backend Engineer (Python/Django)\n- Holafly\n- remote\n\n**Analysis:**\n- Strong fit for role and stack.\n- Remote.\n\n---\n\n## 4. Decklaration — Senior Backend Developer (Python and Django)  [8/10]\n🔗 https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django\n\n| | |\n|---|---|\n| Location | Remote |\n| Salary | unavailable |\n| Posted | unknown |\n| Funding | unavailable |\n| Size | unavailable |\n\n**Stack:** AWS ✗ · Python ✓ · Django ✓ · PostgreSQL ✗ · Redis ✗\n\n**Why it fits:** Direct match on role, Python and Django.\n\n**Facts:**\n- Senior Backend Developer (Python and Django)\n- Decklaration\n- Python/Django Developer\n\n**Analysis:**\n- Very strong fit for role and stack.\n- Remote is implied.\n\n---\n\n## 5. GHX — Senior Software Engineer Python Django PostgreSQL and Vue.js  [7/10]\n🔗 https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694\n\n| | |\n|---|---|\n| Location | Remote |\n| Salary | unavailable |\n| Posted | unknown |\n| Funding | unavailable |\n| Size | unavailable |\n\n**Stack:** PostgreSQL ✓ · Redis ✗ · Django ✓ · Python ✓ · AWS ✓\n\n**Why it fits:** Excellent stack alignment with Daniel's preferences (Python, Django, PostgreSQL, AWS).\n\n**Facts:**\n- Senior Software Engineer Python Django PostgreSQL and Vue.js\n- using Python, Django, PostgreSQL, and Vue.js within our AWS\n\n**Analysis:**\n- Strong tech stack match (4 out of 5 mentioned).\n- Role is 'Senior Software Engineer' which is very close to 'Senior Backend Engineer'.\n\n---\n\n## 6. N-iX — Remote Senior Python Engineer  [7/10]\n🔗 https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353\n\n| | |\n|---|---|\n| Location | Remote |\n| Salary | unavailable |\n| Posted | unknown |\n| Funding | unavailable |\n| Size | unavailable |\n\n**Stack:** Python ✓ · AWS ✗ · Django ✓ · PostgreSQL ✗ · Redis ✗\n\n**Why it fits:** Senior Python Engineer role, and 'Python/Django Engineer' is explicitly mentioned in description. Remote.\n\n**Facts:**\n- Remote Senior Python Engineer\n- N-iX\n- Senior Python/Django Engineer with proven experience\n\n**Analysis:**\n- Strong fit for stack.\n- Role is 'Python Engineer' rather than 'Backend Engineer', but close enough given 'Python/Django Engineer' in description implies backend.\n\n---\n\n## Filtered Out (4)\n- **ClickHouse** — Remote Senior Backend Engineer Hyperdx: Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet.\n- **Close** — Senior Staff Software Engineer Backend Python: Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned).\n- **Somnio Software** — Senior Backend Engineer (Python): Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned).\n- **Center** — Remote Senior Backend Engineer: Job is explicitly marked as 'verified closed' in the search result snippet.\n",
+          "matched_roles": [
+            {
+              "company_size": null,
+              "funding": null,
+              "why_it_fits": "Direct match on role, Python and Django mentioned as required experience. Clear salary. Remote.",
+              "fit_analysis": [
+                "Excellent match for stack and role.",
+                "Remote and salary are good."
+              ],
+              "sources": [
+                "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871"
+              ],
+              "fit_score": 9,
+              "observed_facts": [
+                "Remote Senior Backend Engineer Python ( ~$150k) at AssemblyAI",
+                "4+ years of experience working with Python",
+                "4+ working with Python backend frameworks like Django"
+              ],
+              "title": "Senior Backend Engineer Python",
+              "rank": 1,
+              "posted": null,
+              "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871",
+              "salary": "~$150k",
+              "location": "Remote",
+              "stack": {
+                "PostgreSQL": false,
+                "Redis": false,
+                "AWS": false,
+                "Python": true,
+                "Django": true
+              },
+              "company": "AssemblyAI"
+            },
+            {
+              "company_size": null,
+              "funding": null,
+              "fit_score": 8,
+              "observed_facts": [
+                "Remote Senior Backend Engineer (Python+django)",
+                "~$99k - $125k",
+                "Seattle, WA / Remote"
+              ],
+              "title": "Senior Backend Engineer (Python+Django)",
+              "why_it_fits": "Explicitly mentions Python and Django. Good salary range. Remote.",
+              "fit_analysis": [
+                "Meets Python/Django criteria.",
+                "Remote is good.",
+                "US location mentioned but also 'Remote'.",
+                "Salary provided."
+              ],
+              "sources": [
+                "https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable"
+              ],
+              "rank": 2,
+              "posted": null,
+              "link": "https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable",
+              "salary": "~$99k - $125k",
+              "location": "Remote, Seattle, WA / Remote",
+              "stack": {
+                "PostgreSQL": false,
+                "Redis": false,
+                "Django": true,
+                "Python": true,
+                "AWS": false
+              },
+              "company": "Routable"
+            },
+            {
+              "rank": 3,
+              "posted": null,
+              "link": "https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django",
+              "stack": {
+                "Django": true,
+                "AWS": false,
+                "Python": true,
+                "PostgreSQL": false,
+                "Redis": false
+              },
+              "company": "Holafly",
+              "salary": null,
+              "location": "Remote",
+              "company_size": null,
+              "funding": null,
+              "fit_analysis": [
+                "Strong fit for role and stack.",
+                "Remote."
+              ],
+              "sources": [
+                "https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django"
+              ],
+              "why_it_fits": "Direct match on title, Python and Django, and is remote.",
+              "observed_facts": [
+                "Senior Backend Engineer (Python/Django)",
+                "Holafly",
+                "remote"
+              ],
+              "title": "Senior Backend Engineer (Python/Django)",
+              "fit_score": 8
+            },
+            {
+              "rank": 4,
+              "posted": null,
+              "link": "https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django",
+              "salary": null,
+              "location": "Remote",
+              "stack": {
+                "AWS": false,
+                "Python": true,
+                "Django": true,
+                "PostgreSQL": false,
+                "Redis": false
+              },
+              "company": "Decklaration",
+              "company_size": null,
+              "funding": null,
+              "fit_score": 8,
+              "observed_facts": [
+                "Senior Backend Developer (Python and Django)",
+                "Decklaration",
+                "Python/Django Developer"
+              ],
+              "title": "Senior Backend Developer (Python and Django)",
+              "why_it_fits": "Direct match on role, Python and Django.",
+              "fit_analysis": [
+                "Very strong fit for role and stack.",
+                "Remote is implied."
+              ],
+              "sources": [
+                "https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django"
+              ]
+            },
+            {
+              "why_it_fits": "Excellent stack alignment with Daniel's preferences (Python, Django, PostgreSQL, AWS).",
+              "sources": [
+                "https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694"
+              ],
+              "fit_analysis": [
+                "Strong tech stack match (4 out of 5 mentioned).",
+                "Role is 'Senior Software Engineer' which is very close to 'Senior Backend Engineer'."
+              ],
+              "fit_score": 7,
+              "observed_facts": [
+                "Senior Software Engineer Python Django PostgreSQL and Vue.js",
+                "using Python, Django, PostgreSQL, and Vue.js within our AWS"
+              ],
+              "title": "Senior Software Engineer Python Django PostgreSQL and Vue.js",
+              "funding": null,
+              "company_size": null,
+              "salary": null,
+              "location": "Remote",
+              "company": "GHX",
+              "stack": {
+                "PostgreSQL": true,
+                "Redis": false,
+                "Django": true,
+                "Python": true,
+                "AWS": true
+              },
+              "posted": null,
+              "link": "https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694",
+              "rank": 5
+            },
+            {
+              "posted": null,
+              "link": "https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353",
+              "rank": 6,
+              "company": "N-iX",
+              "stack": {
+                "Python": true,
+                "AWS": false,
+                "Django": true,
+                "PostgreSQL": false,
+                "Redis": false
+              },
+              "salary": null,
+              "location": "Remote",
+              "funding": null,
+              "company_size": null,
+              "observed_facts": [
+                "Remote Senior Python Engineer",
+                "N-iX",
+                "Senior Python/Django Engineer with proven experience"
+              ],
+              "title": "Remote Senior Python Engineer",
+              "fit_score": 7,
+              "sources": [
+                "https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353"
+              ],
+              "fit_analysis": [
+                "Strong fit for stack.",
+                "Role is 'Python Engineer' rather than 'Backend Engineer', but close enough given 'Python/Django Engineer' in description implies backend."
+              ],
+              "why_it_fits": "Senior Python Engineer role, and 'Python/Django Engineer' is explicitly mentioned in description. Remote."
+            }
+          ],
+          "filtered_out": [
+            {
+              "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet.",
+              "title": "Remote Senior Backend Engineer Hyperdx",
+              "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-hyperdx-clickhouse-1130981",
+              "company": "ClickHouse"
+            },
+            {
+              "title": "Senior Staff Software Engineer Backend Python",
+              "link": "https://remoteok.com/remote-jobs/remote-senior-staff-software-engineer-backend-python-close-662302",
+              "company": "Close",
+              "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned)."
+            },
+            {
+              "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned).",
+              "title": "Senior Backend Engineer (Python)",
+              "link": "https://himalayas.app/companies/somnio-software/jobs/senior-backend-engineer-python",
+              "company": "Somnio Software"
+            },
+            {
+              "reason": "Job is explicitly marked as 'verified closed' in the search result snippet.",
+              "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-center-778049",
+              "company": "Center",
+              "title": "Remote Senior Backend Engineer"
+            }
+          ],
+          "summary": {
+            "filtered_out": 4,
+            "passed_filters": 6,
+            "searches_run": 4,
+            "generated_date": "2024-05-15",
+            "total_found": 10
+          },
+          "raw_data": {
+            "summary": {
+              "filtered_out": 4,
+              "passed_filters": 6,
+              "searches_run": 4,
+              "generated_date": "2024-05-15",
+              "total_found": 10
+            },
+            "matched_roles": [
+              {
+                "company_size": null,
+                "funding": null,
+                "why_it_fits": "Direct match on role, Python and Django mentioned as required experience. Clear salary. Remote.",
+                "fit_analysis": [
+                  "Excellent match for stack and role.",
+                  "Remote and salary are good."
+                ],
+                "sources": [
+                  "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871"
+                ],
+                "fit_score": 9,
+                "observed_facts": [
+                  "Remote Senior Backend Engineer Python ( ~$150k) at AssemblyAI",
+                  "4+ years of experience working with Python",
+                  "4+ working with Python backend frameworks like Django"
+                ],
+                "title": "Senior Backend Engineer Python",
+                "rank": 1,
+                "posted": null,
+                "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-python-assemblyai-111871",
+                "salary": "~$150k",
+                "location": "Remote",
+                "stack": {
+                  "PostgreSQL": false,
+                  "Redis": false,
+                  "AWS": false,
+                  "Python": true,
+                  "Django": true
+                },
+                "company": "AssemblyAI"
+              },
+              {
+                "company_size": null,
+                "funding": null,
+                "fit_score": 8,
+                "observed_facts": [
+                  "Remote Senior Backend Engineer (Python+django)",
+                  "~$99k - $125k",
+                  "Seattle, WA / Remote"
+                ],
+                "title": "Senior Backend Engineer (Python+Django)",
+                "why_it_fits": "Explicitly mentions Python and Django. Good salary range. Remote.",
+                "fit_analysis": [
+                  "Meets Python/Django criteria.",
+                  "Remote is good.",
+                  "US location mentioned but also 'Remote'.",
+                  "Salary provided."
+                ],
+                "sources": [
+                  "https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable"
+                ],
+                "rank": 2,
+                "posted": null,
+                "link": "https://remoteok.com/remote-jobs/86372-remote-senior-backend-engineer-python-django-routable",
+                "salary": "~$99k - $125k",
+                "location": "Remote, Seattle, WA / Remote",
+                "stack": {
+                  "PostgreSQL": false,
+                  "Redis": false,
+                  "Django": true,
+                  "Python": true,
+                  "AWS": false
+                },
+                "company": "Routable"
+              },
+              {
+                "rank": 3,
+                "posted": null,
+                "link": "https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django",
+                "stack": {
+                  "Django": true,
+                  "AWS": false,
+                  "Python": true,
+                  "PostgreSQL": false,
+                  "Redis": false
+                },
+                "company": "Holafly",
+                "salary": null,
+                "location": "Remote",
+                "company_size": null,
+                "funding": null,
+                "fit_analysis": [
+                  "Strong fit for role and stack.",
+                  "Remote."
+                ],
+                "sources": [
+                  "https://himalayas.app/companies/holafly/jobs/senior-backend-engineer-python-django"
+                ],
+                "why_it_fits": "Direct match on title, Python and Django, and is remote.",
+                "observed_facts": [
+                  "Senior Backend Engineer (Python/Django)",
+                  "Holafly",
+                  "remote"
+                ],
+                "title": "Senior Backend Engineer (Python/Django)",
+                "fit_score": 8
+              },
+              {
+                "rank": 4,
+                "posted": null,
+                "link": "https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django",
+                "salary": null,
+                "location": "Remote",
+                "stack": {
+                  "AWS": false,
+                  "Python": true,
+                  "Django": true,
+                  "PostgreSQL": false,
+                  "Redis": false
+                },
+                "company": "Decklaration",
+                "company_size": null,
+                "funding": null,
+                "fit_score": 8,
+                "observed_facts": [
+                  "Senior Backend Developer (Python and Django)",
+                  "Decklaration",
+                  "Python/Django Developer"
+                ],
+                "title": "Senior Backend Developer (Python and Django)",
+                "why_it_fits": "Direct match on role, Python and Django.",
+                "fit_analysis": [
+                  "Very strong fit for role and stack.",
+                  "Remote is implied."
+                ],
+                "sources": [
+                  "https://himalayas.app/companies/decklaration/jobs/senior-backend-developer-python-and-django"
+                ]
+              },
+              {
+                "why_it_fits": "Excellent stack alignment with Daniel's preferences (Python, Django, PostgreSQL, AWS).",
+                "sources": [
+                  "https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694"
+                ],
+                "fit_analysis": [
+                  "Strong tech stack match (4 out of 5 mentioned).",
+                  "Role is 'Senior Software Engineer' which is very close to 'Senior Backend Engineer'."
+                ],
+                "fit_score": 7,
+                "observed_facts": [
+                  "Senior Software Engineer Python Django PostgreSQL and Vue.js",
+                  "using Python, Django, PostgreSQL, and Vue.js within our AWS"
+                ],
+                "title": "Senior Software Engineer Python Django PostgreSQL and Vue.js",
+                "funding": null,
+                "company_size": null,
+                "salary": null,
+                "location": "Remote",
+                "company": "GHX",
+                "stack": {
+                  "PostgreSQL": true,
+                  "Redis": false,
+                  "Django": true,
+                  "Python": true,
+                  "AWS": true
+                },
+                "posted": null,
+                "link": "https://remoteok.com/remote-jobs/remote-senior-software-engineer-python-django-postgresql-and-vue-js-ghx-1130694",
+                "rank": 5
+              },
+              {
+                "posted": null,
+                "link": "https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353",
+                "rank": 6,
+                "company": "N-iX",
+                "stack": {
+                  "Python": true,
+                  "AWS": false,
+                  "Django": true,
+                  "PostgreSQL": false,
+                  "Redis": false
+                },
+                "salary": null,
+                "location": "Remote",
+                "funding": null,
+                "company_size": null,
+                "observed_facts": [
+                  "Remote Senior Python Engineer",
+                  "N-iX",
+                  "Senior Python/Django Engineer with proven experience"
+                ],
+                "title": "Remote Senior Python Engineer",
+                "fit_score": 7,
+                "sources": [
+                  "https://himalayas.app/companies/n-ix/jobs/senior-python-engineer-2084631353"
+                ],
+                "fit_analysis": [
+                  "Strong fit for stack.",
+                  "Role is 'Python Engineer' rather than 'Backend Engineer', but close enough given 'Python/Django Engineer' in description implies backend."
+                ],
+                "why_it_fits": "Senior Python Engineer role, and 'Python/Django Engineer' is explicitly mentioned in description. Remote."
+              }
+            ],
+            "filtered_out": [
+              {
+                "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet.",
+                "title": "Remote Senior Backend Engineer Hyperdx",
+                "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-hyperdx-clickhouse-1130981",
+                "company": "ClickHouse"
+              },
+              {
+                "title": "Senior Staff Software Engineer Backend Python",
+                "link": "https://remoteok.com/remote-jobs/remote-senior-staff-software-engineer-backend-python-close-662302",
+                "company": "Close",
+                "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned)."
+              },
+              {
+                "reason": "Less than 2 of the required stack keywords (Python, Django, PostgreSQL, Redis, AWS) found in the job snippet for this specific role (only Python was clearly mentioned).",
+                "title": "Senior Backend Engineer (Python)",
+                "link": "https://himalayas.app/companies/somnio-software/jobs/senior-backend-engineer-python",
+                "company": "Somnio Software"
+              },
+              {
+                "reason": "Job is explicitly marked as 'verified closed' in the search result snippet.",
+                "link": "https://remoteok.com/remote-jobs/remote-senior-backend-engineer-center-778049",
+                "company": "Center",
+                "title": "Remote Senior Backend Engineer"
+              }
+            ]
+          }
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl Scrape": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02bcb52b-974c-4247-986e-a46723d7cc04",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dba5bd3eb96ea6e3c477f42332535db5d9a11c7adcac3ef3e8131f87d4d3fb02"
+  },
+  "id": "ZID6eeL5bFrq7VtH",
+  "tags": []
+}
